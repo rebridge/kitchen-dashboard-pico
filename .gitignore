@@ -1,0 +1,4 @@
+# Secrets: calendar links and Wi-Fi password
+kitchen-feed/.env
+firmware/config.py
+__pycache__/
