@@ -130,6 +130,10 @@ The drill bits, nibbler, files and other cutting tools are in
 
 Design the case, upload the file, and a print service mails you the part.
 
+**Ready-made design:** [case/](case/README.md) has one for this build, in
+OpenSCAD, with STLs ready to upload. It holds the breadboard as-is and mounts the
+screen, knob and buzzer in the lid.
+
 - **Design it:**
   - **OpenSCAD** (free) is a good fit if you're comfortable with code: the box is a
     script, so it can live in this repo next to the firmware and be changed by editing

@@ -1,0 +1,143 @@
+# 3D-printed case
+
+A two-part box for the breadboard build. The Pico 2 WH stays on its 400-point
+breadboard on the floor of the box. The OLED, the knob and the buzzer hang from
+the lid, wired down with the same jumpers you used on the bench. The lid layout
+is the one in the [3D simulator](../simulator.html): screen on the left, knob at
+the back right, buzzer grille at the front right, and the USB cable out of the
+left end.
+
+![The closed case](images/assembly.png)
+
+| | |
+|---|---|
+| ![Exploded view](images/exploded.png) | ![Inside: breadboard and Pico on the floor](images/inside.png) |
+| ![Underside of the lid](images/lid-underside.png) | ![On the optional tilt stands](images/on-stand.png) |
+
+Outside size: **112 × 66 × 41 mm**, or about 62 mm high to the top of the knob.
+
+## What to print
+
+The STLs in [`stl/`](stl/) are already turned the right way up for printing.
+None of them needs supports.
+
+| File | What | Prints | Notes |
+|---|---|---|---|
+| [`base.stl`](stl/base.stl) | The box | Floor down | Corner posts for the lid screws, rails that hold the breadboard, USB slot |
+| [`lid.stl`](stl/lid.stl) | Lid with screen window, knob hole and grille | Top face down | Mounts for all three modules on its underside |
+| [`oled_clamp.stl`](stl/oled_clamp.stl) | Strap that holds the screen in | Flat | Small. Print it with the lid. |
+| [`knob.stl`](stl/knob.stl) | Knob | Top face down | Optional: the cap that came with the KY-040 works too |
+| [`stand.stl`](stl/stand.stl) | Two tilt stands | Flat | Optional: tip the box back 30° so the screen faces you |
+
+Everything together takes roughly 100 g of filament.
+
+**Material:** PETG, or ASA/ABS. It sits next to a kettle, and PLA can soften
+from heat and steam. **Settings:** 0.2 mm layers, 4 walls, 15–20 % infill.
+
+**Print the lid first.** It's the quicker part and has every fit that depends
+on your modules. Check them before spending hours on the base.
+
+No printer? See [PARTS.md → Option B](../PARTS.md#option-b-custom-3d-print-ordered-online-no-printer-needed)
+for print services, libraries and makerspaces. Upload the files from `stl/`.
+
+## Hardware
+
+| Qty | Part | For |
+|---|---|---|
+| 4 | M3 × 10 countersunk (flat-head) screws | Lid to base |
+| 2 | M3 × 8 pan-head screws | OLED clamp |
+| 4 | Small self-adhesive rubber feet | So the box doesn't slide when you press the knob |
+
+The screws cut their own thread into the printed plastic. If you'd rather use
+M3 heat-set inserts in the base, set `pilot = 4.0` before exporting the base.
+
+## Measure first
+
+Cheap modules vary between sellers. These are the numbers that matter. They
+are all at the top of [`case.scad`](case.scad), and the defaults are typical
+values.
+
+| Measure | Default | Setting |
+|---|---|---|
+| Breadboard length × width × height | 82.5 × 54.5 × 8.5 mm | `bb` |
+| OLED board, along the pin row × across it | 35.4 × 33.5 mm | `oled_pcb` |
+| OLED: is the lit area centred on the board, top to bottom? If not, how far off (away from the pins is +) | 0 mm | `oled_view_dy` |
+| The USB cable's plastic plug body, width × height | must fit 12.5 × 8.5 mm | `usb_slot` |
+| Encoder shaft: D-shaped (one flat side) or knurled | D | `shaft` |
+
+Digital calipers make this easy (see [PARTS.md → Tools](../PARTS.md#v2-enclosure-option-a)).
+To check the screen, turn it on with something drawn and measure from the pin
+edge of the board to the middle of the lit area: for a centred screen that's
+half the board, about 16.7 mm.
+
+## Putting it together
+
+1. **Rubber feet** on the bottom of the base, near the corners.
+2. **Breadboard** into the base, pushed against the left end (the USB end),
+   between the rails. Its foam tape can stick it down if you like. The Pico's
+   USB socket should face the slot.
+3. **Screen** into the lid: glass towards the window, header pins at the front
+   edge (towards you). It drops between the four corner brackets and rests on
+   the small pads. Lay the clamp strap across the back with its two raised
+   strips on the board and screw it down until it's snug. Don't crank it.
+4. **Encoder** up through the round hole from underneath, with its pins pointing
+   left (towards the screen). Washer and nut on top. Then the knob.
+5. **Buzzer** into the ring under the grille. Its sound hole faces the grille.
+   A dab of hot glue keeps it there.
+6. **Wire it** as on the bench ([BUILD-PLAN.md](../BUILD-PLAN.md#3-wiring)). Use
+   jumpers long enough (15–20 cm) to lift the lid off and lay it beside the box.
+7. **USB cable** in through the slot, into the Pico.
+8. **Lid on.** The lip on its underside drops inside the walls. Four M3 × 10
+   screws go into the corner posts.
+
+If the picture is upside down, set `ROTATE = 180` in
+[`firmware/display.py`](../../firmware/display.py).
+
+## Changing it
+
+The case is an [OpenSCAD](https://openscad.org/) script, so you change it by
+editing numbers. Open `case.scad` in OpenSCAD, set `part` (the Customizer
+panel lists every part and setting), and press F5 to look or F6 to render.
+`part = "assembly"` shows the closed box with stand-ins for the electronics.
+`part = "exploded"` lifts it apart.
+
+To export everything again (STLs and pictures):
+
+```sh
+./build.sh
+```
+
+**Fit checks.** The `check*` parts are wherever the case runs into the
+stand-ins for the electronics (`check`, `check_knob`) or into its other parts
+(`check_lid`, `check_stand`). Run them after moving anything. A clean result is
+empty, and OpenSCAD says "Current top level object is empty". The exception is
+`check_clamp`: it shows the clamp's two press strips, which push into the OLED
+board on purpose.
+
+```sh
+openscad -D 'part="check"' -o check.stl case.scad
+```
+
+## Why it's like this
+
+- **37 mm inside.** The OLED's jumper plugs push onto the long pins on its
+  back and hang about 21 mm below the lid. That has to clear the Pico underneath.
+  (Soldered wires, as in the v2 plan, would let you make it shorter: lower
+  `inner_h`.)
+- **The screen doesn't use its own mounting holes.** Their spacing differs from
+  seller to seller, so the board is held by its outline instead. Corner brackets
+  locate it, pads keep the glass off the lid, and the strap presses it in from
+  behind. The strap only touches the board's left and right edges, away from the
+  parts on its back.
+- **The lid is thinner around the encoder** (1.6 mm instead of 2.4 mm), so more
+  of the threaded bushing sticks through for the nut.
+- **The breadboard sits at the left end,** just clear of the screw posts. That
+  puts the Pico's USB socket about 12 mm in from the outside of the wall, which
+  any normal micro-USB plug reaches. The space at the right end is for spare
+  jumper wire.
+- **Screws from the top, into posts in the base.** You can open it without
+  turning it over and spilling the breadboard.
+
+---
+
+_Claude was used in the writing of this README and the case design._

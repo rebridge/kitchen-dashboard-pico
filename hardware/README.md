@@ -18,6 +18,7 @@ edition: a breadboard build, USB-powered, no battery.
 - [ROADMAP.md](ROADMAP.md): milestones from Blink to a soldered, boxed v2
 - [build-plan-phase1.html](build-plan-phase1.html): interactive Phase 1 build plan (wiring diagrams, wire checklists, soldering guide)
 - [simulator.html](simulator.html): interactive 3D simulator of the board
+- [case/](case/README.md): 3D-printable case (OpenSCAD source, ready-to-print STLs, assembly steps)
 
 These were written for the AeroPress timer and moved here with the firmware, so
 they talk about the brew timer. The wiring is identical; the dashboard only adds
