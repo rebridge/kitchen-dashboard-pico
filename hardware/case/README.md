@@ -14,7 +14,18 @@ left end.
 | ![Exploded view](images/exploded.png) | ![Inside: breadboard and Pico on the floor](images/inside.png) |
 | ![Underside of the lid](images/lid-underside.png) | ![On the optional tilt stands](images/on-stand.png) |
 
-Outside size: **112 × 66 × 41 mm**, or about 62 mm high to the top of the knob.
+Outside size: **112 × 66 × 43 mm**, or about 64 mm high to the top of the knob.
+
+## Built for these parts
+
+The defaults in [`case.scad`](case.scad) are set from the sellers' drawings for:
+
+- **Breadboard:** HUAREW 400-point (from the 830 + 400 kit), 84 × 56 × 10 mm
+- **Screen:** GODIYMODULES 1.3" SH1106, 4 pins (GND VCC SCL SDA), board 35.4 × 33.5 × 1.2 mm
+- **Knob:** MTDELE KY-040, D-shaft with a 6.5 mm flat, 29 mm from the bottom of the board to the shaft tip
+- **Buzzer:** DIYables passive buzzer module (12 mm buzzer, right-angle 3-pin header)
+
+Other modules will usually fit too. See [Measure first](#measure-first).
 
 ## What to print
 
@@ -26,7 +37,7 @@ None of them needs supports.
 | [`base.stl`](stl/base.stl) | The box | Floor down | Corner posts for the lid screws, rails that hold the breadboard, USB slot |
 | [`lid.stl`](stl/lid.stl) | Lid with screen window, knob hole and grille | Top face down | Mounts for all three modules on its underside |
 | [`oled_clamp.stl`](stl/oled_clamp.stl) | Strap that holds the screen in | Flat | Small. Print it with the lid. |
-| [`knob.stl`](stl/knob.stl) | Knob | Top face down | Optional: the cap that came with the KY-040 works too |
+| [`knob.stl`](stl/knob.stl) | Knob | Top face down | Optional: the black 14 mm knob that came with the encoders works too |
 | [`stand.stl`](stl/stand.stl) | Two tilt stands | Flat | Optional: tip the box back 30° so the screen faces you |
 
 Everything together takes roughly 100 g of filament.
@@ -53,22 +64,26 @@ M3 heat-set inserts in the base, set `pilot = 4.0` before exporting the base.
 
 ## Measure first
 
-Cheap modules vary between sellers. These are the numbers that matter. They
-are all at the top of [`case.scad`](case.scad), and the defaults are typical
-values.
+Cheap modules vary between sellers, and even between batches. These are the
+numbers that matter. They are all at the top of [`case.scad`](case.scad), and
+the defaults come from the listings for the parts above. It's worth checking
+them on the parts in your hand before you print.
 
 | Measure | Default | Setting |
 |---|---|---|
-| Breadboard length × width × height | 82.5 × 54.5 × 8.5 mm | `bb` |
-| OLED board, along the pin row × across it | 35.4 × 33.5 mm | `oled_pcb` |
-| OLED: is the lit area centred on the board, top to bottom? If not, how far off (away from the pins is +) | 0 mm | `oled_view_dy` |
+| Breadboard length × width × height | 84 × 56 × 10 mm | `bb` |
+| OLED board, along the pin row × across it × thickness | 35.4 × 33.5 × 1.2 mm | `oled_pcb` |
+| OLED: how far the middle of the lit area is from the middle of the board, top to bottom (away from the pins is +) | −2.05 mm (towards the pins) | `oled_view_dy` |
 | The USB cable's plastic plug body, width × height | must fit 12.5 × 8.5 mm | `usb_slot` |
 | Encoder shaft: D-shaped (one flat side) or knurled | D | `shaft` |
+| Encoder: how far the flat runs down from the shaft's tip | 6.5 mm | `shaft_flat` |
+| Encoder: shaft tip above the top of the metal body | 20.9 mm | `enc_shaft` |
 
 Digital calipers make this easy (see [PARTS.md → Tools](../PARTS.md#v2-enclosure-option-a)).
 To check the screen, turn it on with something drawn and measure from the pin
-edge of the board to the middle of the lit area: for a centred screen that's
-half the board, about 16.7 mm.
+edge of the board to the middle of the lit area. On these screens that's about
+14.7 mm. A screen with the lit area centred would be half the board, about
+16.7 mm, and `oled_view_dy = 0`.
 
 ## Putting it together
 
@@ -78,7 +93,7 @@ half the board, about 16.7 mm.
    USB socket should face the slot.
 3. **Screen** into the lid: glass towards the window, header pins at the front
    edge (towards you). It drops between the four corner brackets and rests on
-   the small pads. Lay the clamp strap across the back with its two raised
+   the small pads. The screen's own mounting holes aren't used. Lay the clamp strap across the back with its two raised
    strips on the board and screw it down until it's snug. Don't crank it.
 4. **Encoder** up through the round hole from underneath, with its pins pointing
    left (towards the screen). Washer and nut on top. Then the knob.
@@ -108,8 +123,9 @@ To export everything again (STLs and pictures):
 ```
 
 **Fit checks.** The `check*` parts are wherever the case runs into the
-stand-ins for the electronics (`check`, `check_knob`) or into its other parts
-(`check_lid`, `check_stand`). Run them after moving anything. A clean result is
+stand-ins for the electronics (`check`, `check_knob`), into its other parts
+(`check_lid`, `check_stand`), or where the modules under the lid run into the
+breadboard and Pico (`check_inside`). Run them after moving anything. A clean result is
 empty, and OpenSCAD says "Current top level object is empty". The exception is
 `check_clamp`: it shows the clamp's two press strips, which push into the OLED
 board on purpose.
@@ -120,8 +136,9 @@ openscad -D 'part="check"' -o check.stl case.scad
 
 ## Why it's like this
 
-- **37 mm inside.** The OLED's jumper plugs push onto the long pins on its
-  back and hang about 21 mm below the lid. That has to clear the Pico underneath.
+- **38.5 mm inside.** The OLED's jumper plugs push onto the pins on its back
+  and hang about 21 mm below the lid. That has to clear the Pico, which sits on
+  a 10 mm-tall breadboard underneath.
   (Soldered wires, as in the v2 plan, would let you make it shorter: lower
   `inner_h`.)
 - **The screen doesn't use its own mounting holes.** Their spacing differs from
@@ -130,7 +147,10 @@ openscad -D 'part="check"' -o check.stl case.scad
   behind. The strap only touches the board's left and right edges, away from the
   parts on its back.
 - **The lid is thinner around the encoder** (1.6 mm instead of 2.4 mm), so more
-  of the threaded bushing sticks through for the nut.
+  of the threaded bushing sticks through for the nut: about 7 mm on these
+  encoders.
+- **The printed knob's hole is round at the mouth and D-shaped only at the
+  end.** These shafts have their flat only on the top 6.5 mm.
 - **The breadboard sits at the left end,** just clear of the screw posts. That
   puts the Pico's USB socket about 12 mm in from the outside of the wall, which
   any normal micro-USB plug reaches. The space at the right end is for spare

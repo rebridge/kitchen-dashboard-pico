@@ -14,22 +14,26 @@
 // Render one part:   openscad -D 'part="lid"' -o lid.stl case.scad
 // or run ./build.sh to export every STL and the preview pictures.
 
-part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand]
+part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand, check_inside]
+
+// Defaults match the parts this build uses: HUAREW 400-point breadboard,
+// GODIYMODULES 1.3" SH1106 OLED, MTDELE KY-040, DIYables passive buzzer module.
 
 /* [Inside the box: measure yours] */
-bb = [82.5, 54.5, 8.5];   // 400-point breadboard, length x width x height
+bb = [84, 56, 10];        // 400-point breadboard, length x width x height
 usb_z = 5.0;              // centre of the Pico's USB socket above the breadboard's top
 usb_slot = [12.5, 8.5];   // the cable's plastic plug body has to pass through this (w x h)
 inner = [107, 61];        // free space inside the walls
-inner_h = 37;             // floor to lid: the OLED's jumper plugs hang ~21 mm down
+inner_h = 38.5;           // floor to lid: the OLED's jumper plugs hang ~21 mm down, over the Pico
 
 /* [Screen: 1.3" I2C OLED] */
 oled_at = [-20, 4];         // centre of the screen window on the lid
-oled_pcb = [35.4, 33.5, 1.6]; // board: along the pin row, across it, thickness
-oled_view = [31.4, 16.7];   // window = the panel's viewing area
-oled_view_dy = 0;           // lit area's centre minus the board's centre, + = away from the pins
-oled_depth = 3.0;           // lid underside to the board's front (glass ~1.8 + clearance for the header's solder joints)
-oled_strap_y = 8.5;         // where the clamp strap crosses the back, measured from the pin edge
+oled_pcb = [35.4, 33.5, 1.2]; // board: along the pin row, across it, thickness
+oled_view = [31.4, 16.7];   // window = the panel's viewing area (lit area is 29.42 x 14.7)
+oled_view_dy = -2.05;       // lit area's centre minus the board's centre, + = away from the pins
+                            // (lit area starts 7.35 mm from the pin edge: 7.35 + 14.7/2 - 33.5/2)
+oled_depth = 3.0;           // lid underside to the board's front (glass 1.5 + clearance for the header's solder joints)
+oled_strap_y = 7.5;         // where the clamp strap crosses the back, measured from the pin edge
 
 /* [Knob: KY-040 encoder] */
 enc_at = [33, 8];
@@ -37,6 +41,8 @@ enc_hole = 7.4;     // M7 threaded bushing
 enc_body = 13.4;    // square relief for the encoder body
 enc_relief = 0.8;   // lid is this much thinner around the encoder, so the nut gets more thread
 shaft = "D";        // [D, knurled] D: 6 mm shaft with a flat; knurled: plain 6 mm press fit
+shaft_flat = 6.5;   // how far the flat runs down from the shaft's tip
+enc_shaft = 20.9;   // shaft tip above the top of the encoder body (29 mm above the board's underside)
 
 /* [Buzzer] */
 buz_at = [33, -19];
@@ -73,10 +79,14 @@ oled_pcb_c = [oled_at.x, oled_at.y - oled_view_dy]; // board centre
 oled_back = oled_depth + oled_pcb.z;                // lid underside to the board's back
 strap_y = oled_pcb_c.y - oled_pcb.y / 2 + oled_strap_y;
 strap_dx = oled_pcb.x / 2 + 4;                      // strap screw bosses, either side of the board
-strap = [2 * strap_dx + 7, 7, 3];
+strap_boss_r = 3;
+strap = [2 * (strap_dx + strap_boss_r), 6, 3];
+clamp_screw = 8;                                    // M3 x 8 pan head through the strap
+clamp_pilot = clamp_screw - strap.z + 0.4;          // pilot depth from the boss's end: 0.4 mm past the screw tip
 
 assert(bb.x + 0.5 <= inner.x - 2 * post_r - 0.5, "breadboard is too long for inner.x");
 assert(bb.y + 3.2 <= inner.y, "breadboard is too wide for inner.y");
+assert(oled_back + lid_t - clamp_pilot >= 1, "clamp_screw is too long: its pilot would come through the lid");
 
 // ---------------------------------------------------------------- helpers
 
@@ -185,7 +195,7 @@ module lid() {
         for (p = posts) translate([p.x, p.y, base_h + lid_t]) countersunk(lid_t + boss_h + 1);
         // pilots for the OLED clamp's screws
         for (sx = [-1, 1])
-            translate([oled_pcb_c.x + sx * strap_dx, strap_y, base_h - oled_back - eps]) cylinder(d = pilot, h = oled_back + 0.8);
+            translate([oled_pcb_c.x + sx * strap_dx, strap_y, base_h - oled_back - eps]) cylinder(d = pilot, h = clamp_pilot);
         // engraved label
         if (label != "")
             translate([oled_at.x, oled_at.y - oled_view.y / 2 - 10.5, base_h + lid_t - 0.6])
@@ -218,11 +228,11 @@ module oled_mount() {
         for (sx = [-1, 1], sy = [-1, 1])
             translate([sx * (p.x / 2 - 1.25), sy * (p.y / 2 - 1.25), -oled_depth])
                 linear_extrude(oled_depth + eps) square(2.5, center = true);
-        // strap screw bosses (M3 x 8: 3 mm of strap, 5 mm into the boss; the pilot
-        // runs 0.8 mm into the lid, leaving 1.6 mm above the screw tip)
+        // strap screw bosses (M3 x 8: 3 mm of strap, 5 mm into the boss and lid;
+        // the pilot is clamp_pilot deep, drilled in lid())
         for (sx = [-1, 1])
             translate([sx * strap_dx, strap_y - oled_pcb_c.y, -oled_back])
-                cylinder(r = 3.5, h = oled_back + eps);
+                cylinder(r = strap_boss_r, h = oled_back + eps);
     }
 }
 
@@ -247,9 +257,10 @@ module oled_clamp() {
 
 knob_d = 25;
 knob_h = 17;
+knob_hole = [4, 11];  // shaft hole: starts this far up from the knob's underside, this deep
 module knob_at_rest() {
-    // shaft tip ~18 mm above the lid; the knob slides on until the shaft bottoms out
-    translate([enc_at.x, enc_at.y, base_h + lid_t + 3.45]) knob();
+    // the knob slides on until the shaft's tip reaches the end of the hole
+    translate([enc_at.x, enc_at.y, base_h + enc_relief + enc_shaft - knob_hole[0] - knob_hole[1]]) knob();
 }
 
 module knob() {
@@ -261,13 +272,16 @@ module knob() {
         // grip grooves
         for (k = [0:29]) rotate(k * 12) translate([knob_d / 2 + 0.3, 0, 2]) cylinder(d = 1.8, h = knob_h, $fn = 12);
         // room for the nut and bushing
-        translate([0, 0, -eps]) cylinder(d = 14, h = 4);
+        translate([0, 0, -eps]) cylinder(d = 14, h = knob_hole[0] + eps);
         // shaft hole
-        translate([0, 0, 4 - eps]) linear_extrude(11)
+        // shaft hole: round at the mouth, D-shaped only at the end, where the shaft has its flat
+        translate([0, 0, knob_hole[0] - eps]) {
+            d_len = shaft == "D" ? min(shaft_flat - 1, knob_hole[1]) : 0;
+            cylinder(d = shaft == "D" ? 6.2 : 5.9, h = knob_hole[1] - d_len + eps, $fn = 32);
             if (shaft == "D")
-                intersection() { circle(d = 6.2, $fn = 32); translate([-4, -4]) square([4 + 1.6, 8]); }
-            else
-                circle(d = 5.9, $fn = 32);
+                translate([0, 0, knob_hole[1] - d_len]) linear_extrude(d_len + eps)
+                    intersection() { circle(d = 6.2, $fn = 32); translate([-4, -4]) square([4 + 1.6, 8]); }
+        }
         // pointer on top, on the same side as the shaft's flat
         translate([4.5, -0.6, knob_h - 0.8]) cube([knob_d / 2 - 6, 1.2, 1]);
     }
@@ -311,7 +325,7 @@ module components() { box_parts(); lid_parts(); }
 // on the floor: breadboard, Pico and the USB plug
 module box_parts() {
     bbt = floor_t + bb.z;
-    pico_x0 = bb_x0 + 4.42 - 1.37;     // rows 1-20, USB end hanging off row 1
+    pico_x0 = bb_x0 + (bb.x - 29 * 2.54) / 2 - 1.37; // rows 1-20, USB end hanging off row 1
     color("#efece4") translate([bb_x0, -bb.y / 2, floor_t + 0.05]) cube([bb.x, bb.y, bb.z - 0.05]);
     color("#1f6b3a") translate([pico_x0, -10.5, bbt + 2.5]) cube([51, 21, 1]);
     color("#121214") for (s = [-1, 1]) translate([pico_x0, s * 8.89 - 1.25, bbt]) cube([51, 2.5, 2.5]);
@@ -327,23 +341,28 @@ module lid_parts() {
     // OLED: board, glass, header and the jumper plugs pushed onto it
     translate([oled_pcb_c.x, oled_pcb_c.y, base_h]) {
         color("#1f3f8c") translate([-oled_pcb.x / 2, -oled_pcb.y / 2, -oled_back - 0.05]) cube(oled_pcb); // 0.05 off the pads, so the check can come out empty
-        color("#07080a") translate([-34.5 / 2, oled_view_dy - 23 / 2, -oled_depth + 0.05]) cube([34.5, 23, 1.5]);
-        color("#121214") translate([-5.1, -oled_pcb.y / 2 + 1.25, -oled_back - 2.5]) cube([10.2, 2.5, 2.5]);
-        color("#2a2a2e") translate([-5.1, -oled_pcb.y / 2 + 1.25, -oled_back - 2.5 - 14]) cube([10.2, 2.5, 14]);
+        // glass 5.25-28.25 mm from the pin edge; header pins 2 mm in from it
+        color("#07080a") translate([-34.5 / 2, -oled_pcb.y / 2 + 5.25, -oled_depth + 0.05]) cube([34.5, 23, 1.5]);
+        color("#121214") translate([-5.1, -oled_pcb.y / 2 + 0.75, -oled_back - 0.05 - 2.5]) cube([10.2, 2.5, 2.5]);
+        color("#2a2a2e") translate([-5.1, -oled_pcb.y / 2 + 0.73, -oled_back - 0.05 - 2.5 - 14]) cube([10.2, 2.54, 14]);
     }
     // KY-040 upside down: body up in the lid's relief, pins (right-angle) pointing left
     translate([enc_at.x, enc_at.y, base_h + enc_relief - 0.05]) {
         color("#b4b6ba") translate([-6.2, -6.2, -6.5]) cube([12.4, 12.4, 6.5]);
-        color("#b4b6ba") cylinder(d = 7, h = 5);
-        color("#b4b6ba") linear_extrude(20.05) intersection() { circle(d = 6); translate([-4, -4]) square([4 + (shaft == "D" ? 1.5 : 4), 8]); }
+        color("#b4b6ba") cylinder(d = 7, h = enc_shaft - 12);
+        color("#b4b6ba") cylinder(d = 6, h = enc_shaft - shaft_flat + eps);
+        color("#b4b6ba") translate([0, 0, enc_shaft - shaft_flat]) linear_extrude(shaft_flat)
+            intersection() { circle(d = 6); translate([-4, -4]) square([4 + (shaft == "D" ? 1.5 : 4), 8]); }
         color("#b4b6ba") translate([0, 0, lid_t - enc_relief + 0.1]) cylinder(d = 9.8, h = 2, $fn = 6);
-        color("#22262e") translate([-26 + 8.5, -9, -6.5 - 1.6]) cube([26, 18, 1.6]);
+        color("#22262e") translate([-26 + 8.5, -9.4, -6.5 - 1.6]) cube([26, 18.8, 1.6]);
         color("#2a2a2e") translate([-26 + 8.5 - 14, -6.35, -6.5]) cube([14, 12.7, 2.54]);
     }
     // buzzer module upside down, buzzer in the ring under the grille
     translate([buz_at.x, buz_at.y, base_h]) {
         color("#121214") translate([0, 0, -8.5]) cylinder(d = buz_d, h = 8.5 - 0.05);
         color("#22262e") translate([-26, -6.5, -8.5 - 1.6]) cube([32, 13, 1.6]);
+        // right-angle header pointing left, jumper plugs on it
+        color("#2a2a2e") translate([-26 - 14, -3.81, -8.5]) cube([14 + 2, 7.62, 2.54]);
     }
 }
 
@@ -406,4 +425,6 @@ else if (part == "check") intersection() { union() { base(); lid(); } components
 else if (part == "check_clamp") intersection() { oled_clamp(); components(); }
 else if (part == "check_knob") intersection() { knob_at_rest(); union() { lid(); components(); } }
 else if (part == "check_lid") intersection() { base(); translate([0, 0, 0.01]) lid(); }
+// the modules hanging from the lid against the breadboard and Pico underneath
+else if (part == "check_inside") intersection() { box_parts(); lid_parts(); }
 else if (part == "check_stand") intersection() { on_stand_feet(); tilted(sink = 0.01) base(); }
