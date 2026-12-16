@@ -87,6 +87,10 @@ edge of the board to the middle of the lit area. On these screens that's about
 
 ## Putting it together
 
+[`assembly.html`](assembly.html) shows these steps in 3D, animated one at a
+time. Download it and open it in a browser (it needs an internet connection for
+three.js). The printed parts in it come from `case.scad`, so they match the STLs.
+
 1. **Rubber feet** on the bottom of the base, near the corners.
 2. **Breadboard** into the base, pushed against the left end (the USB end),
    between the rails. Its foam tape can stick it down if you like. The Pico's
@@ -96,14 +100,19 @@ edge of the board to the middle of the lit area. On these screens that's about
    the small pads. The screen's own mounting holes aren't used. Lay the clamp strap across the back with its two raised
    strips on the board and screw it down until it's snug. Don't crank it.
 4. **Encoder** up through the round hole from underneath, with its pins pointing
-   left (towards the screen). Washer and nut on top. Then the knob.
+   left (towards the screen). Washer and nut on top: finger-tight plus a
+   quarter turn. Leave the knob off for now, so the lid can lie on its face
+   while you wire.
 5. **Buzzer** into the ring under the grille. Its sound hole faces the grille.
-   A dab of hot glue keeps it there.
+   Two or three small dabs of hot glue where its side meets the ring keep it
+   there. Keep glue off the face.
 6. **Wire it** as on the bench ([BUILD-PLAN.md](../BUILD-PLAN.md#3-wiring)). Use
    jumpers long enough (15–20 cm) to lift the lid off and lay it beside the box.
 7. **USB cable** in through the slot, into the Pico.
 8. **Lid on.** The lip on its underside drops inside the walls. Four M3 × 10
    screws go into the corner posts.
+9. **Knob** on until it stops, with the line on top on the same side as the
+   shaft's flat. Press it and check you can still feel the click.
 
 If the picture is upside down, set `ROTATE = 180` in
 [`firmware/display.py`](../../firmware/display.py).
@@ -116,11 +125,14 @@ panel lists every part and setting), and press F5 to look or F6 to render.
 `part = "assembly"` shows the closed box with stand-ins for the electronics.
 `part = "exploded"` lifts it apart.
 
-To export everything again (STLs and pictures):
+To export everything again (STLs, pictures and the geometry inside
+`assembly.html`):
 
 ```sh
 ./build.sh
 ```
+
+`python3 sim_data.py` on its own updates just the simulator.
 
 **Fit checks.** The `check*` parts are wherever the case runs into the
 stand-ins for the electronics (`check`, `check_knob`), into its other parts

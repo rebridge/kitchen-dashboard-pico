@@ -1,5 +1,5 @@
 #!/bin/sh
-# Export the printable STLs and the preview pictures from case.scad.
+# Export the printable STLs, the preview pictures and the simulator's geometry from case.scad.
 # Needs OpenSCAD (2021.01 or newer). Run it again after changing a number.
 set -e
 cd "$(dirname "$0")"
@@ -22,3 +22,6 @@ img exploded exploded 0,0,62,62,0,-35,500
 img inside inside 0,0,10,45,0,-30,300
 img lid-underside print_lid 0,0,0,50,0,20,260
 img on-stand on_stand 0,-15,25,72,0,-40,400
+
+# The assembly simulator carries the parts' geometry inside the page.
+if command -v python3 >/dev/null; then python3 sim_data.py; fi

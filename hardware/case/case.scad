@@ -14,7 +14,7 @@
 // Render one part:   openscad -D 'part="lid"' -o lid.stl case.scad
 // or run ./build.sh to export every STL and the preview pictures.
 
-part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand, check_inside]
+part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand, check_inside, sim_dims]
 
 // Defaults match the parts this build uses: HUAREW 400-point breadboard,
 // GODIYMODULES 1.3" SH1106 OLED, MTDELE KY-040, DIYables passive buzzer module.
@@ -428,3 +428,16 @@ else if (part == "check_lid") intersection() { base(); translate([0, 0, 0.01]) l
 // the modules hanging from the lid against the breadboard and Pico underneath
 else if (part == "check_inside") intersection() { box_parts(); lid_parts(); }
 else if (part == "check_stand") intersection() { on_stand_feet(); tilted(sink = 0.01) base(); }
+// numbers the assembly simulator (assembly.html) needs; sim_data.py reads them
+else if (part == "sim_dims")
+    for (d = [
+        ["outer", outer], ["inner", inner], ["base_h", base_h], ["lid_t", lid_t], ["floor_t", floor_t],
+        ["posts", posts], ["bb", bb], ["bb_x0", bb_x0], ["pico_x0", bb_x0 + (bb.x - 29 * 2.54) / 2 - 1.37],
+        ["usb_zc", usb_zc], ["oled_pcb_c", oled_pcb_c], ["oled_pcb", oled_pcb], ["oled_back", oled_back],
+        ["oled_depth", oled_depth], ["strap_y", strap_y], ["strap_dx", strap_dx], ["strap", strap],
+        ["clamp_screw", clamp_screw], ["enc_at", enc_at], ["enc_relief", enc_relief], ["enc_shaft", enc_shaft],
+        ["shaft_flat", shaft_flat], ["buz_at", buz_at], ["buz_d", buz_d],
+        ["knob_z", base_h + enc_relief + enc_shaft - knob_hole[0] - knob_hole[1]], ["knob_h", knob_h], ["knob_d", knob_d],
+        ["stand_q", stand_q], ["stand_angle", stand_angle], ["stand_w", stand_w],
+        ["stand_x", [-outer.x / 2 + 8, outer.x / 2 - 8 - stand_w]]
+    ]) echo("DIM", d[0], d[1]);
