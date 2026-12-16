@@ -3,7 +3,9 @@
 // A two-part printed box for the breadboard build: the Pico 2 WH on a
 // 400-point breadboard sits on the floor, and the 1.3" OLED, the KY-040 knob
 // and the buzzer hang from the lid, wired down with the same jumpers as on
-// the bench. The lid layout matches hardware/simulator.html: screen on the
+// the bench. The screen's straight header is soldered with its long pins out
+// of the back (hardware/build-plan-phase1.html, section 6), and the screen
+// sits with those pins at the back edge of the lid. The lid layout matches hardware/simulator.html: screen on the
 // left, knob at the back right, buzzer grille at the front right, USB cable
 // out of the left end.
 //
@@ -14,7 +16,7 @@
 // Render one part:   openscad -D 'part="lid"' -o lid.stl case.scad
 // or run ./build.sh to export every STL and the preview pictures.
 
-part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand, check_inside, sim_dims]
+part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_clamp, knob, stand, print_base, print_lid, print_oled_clamp, print_knob, print_stand, check, check_clamp, check_knob, check_lid, check_stand, check_inside, check_wires, sim_dims]
 
 // Defaults match the parts this build uses: HUAREW 400-point breadboard,
 // GODIYMODULES 1.3" SH1106 OLED, MTDELE KY-040, DIYables passive buzzer module.
@@ -22,9 +24,9 @@ part = "assembly"; // [assembly, exploded, inside, on_stand, base, lid, oled_cla
 /* [Inside the box: measure yours] */
 bb = [84, 56, 10];        // 400-point breadboard, length x width x height
 usb_z = 5.0;              // centre of the Pico's USB socket above the breadboard's top
-usb_slot = [12.5, 8.5];   // the cable's plastic plug body has to pass through this (w x h)
+usb_slot = [13.5, 11];    // the cable's plastic plug body passes through this (w x h); roomy, so breadboards 8.5-10 mm tall all line up
 inner = [107, 61];        // free space inside the walls
-inner_h = 38.5;           // floor to lid: jumper plugs stand ~14 mm up from the breadboard, under modules hanging ~10 mm down
+inner_h = 40;             // floor to lid: jumper plugs stand 14 mm (+1.5 crimp) up from the breadboard, and their wires need ~3.7 mm to turn under the buzzer board
 
 /* [Screen: 1.3" I2C OLED] */
 oled_at = [-20, 4];         // centre of the screen window on the lid
@@ -33,11 +35,16 @@ oled_view = [31.4, 16.7];   // window = the panel's viewing area (lit area is 29
 oled_view_dy = -2.05;       // lit area's centre minus the board's centre, + = away from the pins
                             // (lit area starts 7.35 mm from the pin edge: 7.35 + 14.7/2 - 33.5/2)
 oled_depth = 3.0;           // lid underside to the board's front: the glass is 1.5 mm
-oled_strap_y = 7.5;         // where the clamp strap crosses the back, measured from the pin edge
-// The header is a right-angle one on the glass side: the jumper plugs lie flat
-// on it and point to the front. They run in a channel in the lid's underside.
-oled_plug_w = 14;           // channel width: four plugs side by side, with room to splay
-oled_plug_relief = 0.8;     // how much thinner the lid is over the plugs (they're 2.54 mm tall)
+oled_strap_y = 11.6;        // where the clamp strap crosses the back, measured from the edge without pins
+// The straight header is soldered from the back: its plastic strip sits on the board's
+// back and the jumper plugs push onto the long pins and hang straight down. The screen
+// sits with its pins at the back edge, where the plugs hang over a bare strip of the
+// breadboard (between row j and the back rail). The short pin ends and their solder
+// stick out of the glass side into a shallow pocket in the lid.
+oled_pin_in = 1.73;         // pin row's centre, in from the board's edge
+oled_hdr = 2.5;             // header's plastic strip, on the board's back
+oled_plug_len = 14;         // jumper plug housing, pushed onto the long pins
+oled_tip_pocket = 0.8;      // lid is this much thinner over the short pin ends and solder
 
 /* [Knob: KY-040 encoder] */
 enc_at = [33, 8];
@@ -45,7 +52,7 @@ enc_hole = 7.4;     // M7 threaded bushing
 enc_body = 13.4;    // square relief for the encoder body
 enc_relief = 0.8;   // lid is this much thinner around the encoder, so the nut gets more thread
 shaft = "D";        // [D, knurled] D: 6 mm shaft with a flat; knurled: plain 6 mm press fit
-shaft_flat = 6.5;   // how far the flat runs down from the shaft's tip
+shaft_flat = 11;    // how far the flat runs down from the shaft's tip (on these it runs almost to the bushing)
 enc_shaft = 20.9;   // shaft tip above the top of the encoder body (29 mm above the board's underside)
 
 /* [Buzzer] */
@@ -60,7 +67,8 @@ lid_t = 2.4;
 r_out = 6;          // corner radius
 label = "";         // text to engrave under the screen, e.g. "HELLO"; "" for none
 label_size = 5;
-pilot = 2.5;        // M3 self-tapping pilot; 4.0 for M3 heat-set inserts
+post_pilot = 2.7;   // lid screws: M3 self-tapping pilot in the base's corner posts; 4.0 for M3 heat-set inserts
+clamp_pilot_d = 2.6; // screen clamp: M3 self-tapping pilot in the lid's bosses
 stand_angle = 30;   // tilt of the optional stand, degrees from flat
 
 /* [Hidden] */
@@ -79,20 +87,25 @@ usb_zc = floor_t + bb.z + usb_z;
 lip_h = 2.5;
 lip_w = 1.4;
 lip_gap = 0.3;
-oled_pcb_c = [oled_at.x, oled_at.y - oled_view_dy]; // board centre
+oled_pcb_c = [oled_at.x, oled_at.y + oled_view_dy]; // board centre (pins at the back; the lit area is off-centre towards them)
+oled_pin_y = oled_pcb_c.y + oled_pcb.y / 2 - oled_pin_in; // the screen's pin row
 oled_back = oled_depth + oled_pcb.z;                // lid underside to the board's back
 strap_y = oled_pcb_c.y - oled_pcb.y / 2 + oled_strap_y;
-strap_dx = oled_pcb.x / 2 + 4;                      // strap screw bosses, either side of the board
+strap_arm = 7;                                      // springy arm between each press strip and its screw boss
 strap_boss_r = 3;
-strap = [2 * (strap_dx + strap_boss_r), 6, 3];
+strap_dx = oled_pcb.x / 2 + strap_arm + strap_boss_r; // strap screw bosses, either side of the board
+strap = [2 * (strap_dx + strap_boss_r), 6, 3.5];
+strap_arm_t = 0.8;                                  // arm thickness: bends ~0.4 mm, so the strips press the board gently
+strap_press = 0.4;                                  // how far the press strips reach past the bosses' ends (2 layers)
 clamp_screw = 8;                                    // M3 x 8 pan head through the strap
 clamp_pilot = clamp_screw - strap.z + 0.4;          // pilot depth from the boss's end: 0.4 mm past the screw tip
 
 assert(bb.x + 0.5 <= inner.x - 2 * post_r - 0.5, "breadboard is too long for inner.x");
 assert(bb.y + 3.2 <= inner.y, "breadboard is too wide for inner.y");
 assert(oled_back + lid_t - clamp_pilot >= 1, "clamp_screw is too long: its pilot would come through the lid");
-assert(oled_pcb_c.y - oled_pcb.y / 2 + 3.5 <= oled_at.y - oled_view.y / 2 - 1.5, "the plug channel runs into the screen window");
-assert(oled_depth + oled_plug_relief >= 2.54 + 0.8, "no room over the screen's jumper plugs: raise oled_plug_relief");
+assert(oled_pin_y - 2.5 >= oled_at.y + oled_view.y / 2 + 1.5, "the pin pocket runs into the screen window");
+assert(oled_pcb_c.y + oled_pcb.y / 2 + 1.5 <= inner.y / 2 - lip_gap - lip_w, "the screen's brackets run into the lid's lip");
+assert(base_h - oled_back - oled_hdr - oled_plug_len - jp_crimp - jp_bend >= floor_t + bb.z + 1, "the screen's hanging plugs leave their wires no room above the breadboard: raise inner_h");
 
 // ---------------------------------------------------------------- helpers
 
@@ -134,7 +147,7 @@ module base() {
             translate([0, 0, floor_t - eps]) linear_extrude(2.5) bb_guides();
         }
         for (p = posts)
-            translate([p.x, p.y, post_top - 12]) cylinder(d = pilot, h = 12 + eps);
+            translate([p.x, p.y, post_top - 12]) cylinder(d = post_pilot, h = 12 + eps);
         // USB slot through the left wall, chamfered on the outside
         translate([-outer.x / 2, 0, usb_zc]) rotate([0, 90, 0]) {
             translate([0, 0, -1]) linear_extrude(wall + 2) rrect([usb_slot.y, usb_slot.x], 1.5);
@@ -148,11 +161,12 @@ module base() {
 
 module bb_guides() {
     g = 1.2;
-    c = 0.4;
+    c = 0.8;
     x1 = bb_x0 + bb.x;
-    // along the front and back, from just past the posts to the right end
+    // along the front and back, only between 24 and 60 mm from the left end: the
+    // breadboard's joining tabs stick out of one long side 10-19 and 65-74 mm in
     for (s = [-1, 1])
-        translate([bb_x0 + 8, s > 0 ? bb.y / 2 + c : -bb.y / 2 - c - g]) square([x1 - bb_x0 - 8 + c + g, g]);
+        translate([bb_x0 + 24, s > 0 ? bb.y / 2 + c : -bb.y / 2 - c - g]) square([36, g]);
     // across the right end
     translate([x1 + c, -bb.y / 2 - c - g]) square([g, bb.y + 2 * (c + g)]);
 }
@@ -188,10 +202,8 @@ module lid() {
                 translate([0, 0, 1.2 + eps]) linear_extrude(eps) rrect([oled_view.x + 2.4, oled_view.y + 2.4], 2.2);
             }
         }
-        // channel for the screen's jumper plugs, from just behind its header to the
-        // wall: thinner lid over the plugs, and a gap in the lip where the wires turn down
-        translate([oled_pcb_c.x - oled_plug_w / 2, -inner.y / 2 - eps, base_h - lip_h - 1])
-            cube([oled_plug_w, oled_pcb_c.y - oled_pcb.y / 2 + 3.5 + inner.y / 2 + eps, lip_h + 1 + oled_plug_relief]);
+        // shallow pocket over the screen's short pin ends and their solder
+        translate([oled_pcb_c.x - 6, oled_pin_y - 2.5, base_h - 1]) cube([12, 5, 1 + oled_tip_pocket]);
         // encoder: bushing hole and a thinner patch for the body
         translate([enc_at.x, enc_at.y, base_h - 1]) cylinder(d = enc_hole, h = lid_t + 2);
         translate([enc_at.x, enc_at.y, base_h - 1]) linear_extrude(1 + enc_relief) square(enc_body, center = true);
@@ -205,7 +217,7 @@ module lid() {
         for (p = posts) translate([p.x, p.y, base_h + lid_t]) countersunk(lid_t + boss_h + 1);
         // pilots for the OLED clamp's screws
         for (sx = [-1, 1])
-            translate([oled_pcb_c.x + sx * strap_dx, strap_y, base_h - oled_back - eps]) cylinder(d = pilot, h = clamp_pilot);
+            translate([oled_pcb_c.x + sx * strap_dx, strap_y, base_h - oled_back - eps]) cylinder(d = clamp_pilot_d, h = clamp_pilot);
         // engraved label
         if (label != "")
             translate([oled_at.x, oled_at.y - oled_view.y / 2 - 10.5, base_h + lid_t - 0.6])
@@ -247,18 +259,23 @@ module oled_mount() {
 }
 
 // The strap: screws to the two bosses beside the OLED and presses the board's
-// left and right edges in with two raised strips. Its middle is relieved so
-// it never touches the parts on the back of the module.
+// left and right edges in with two raised strips. Each strip hangs on a thin
+// arm, so screwing the strap down tight bends the arms, not the screen, and
+// the screws can go in until they stop. Its middle is relieved so it never
+// touches the parts on the back of the module.
 module oled_clamp() {
     p = oled_pcb;
     translate([oled_pcb_c.x, strap_y, base_h - oled_back]) mirror([0, 0, 1])
         difference() {
             union() {
                 translate([-strap.x / 2, -strap.y / 2, 0]) cube(strap);
-                // press strips: 0.2 mm proud, so the strap flexes a little and holds the board snugly
-                for (sx = [-1, 1]) translate([sx * (p.x / 2 - 1.25), 0, -0.1]) cube([2.5, strap.y, 0.2 + eps], center = true);
+                // press strips, a little proud of the bosses' ends
+                for (sx = [-1, 1]) translate([sx * (p.x / 2 - 1.25) - 1.25, -strap.y / 2, -strap_press]) cube([2.5, strap.y, strap_press + eps]);
             }
-            translate([-(p.x / 2 - 2.5), -strap.y / 2 - 1, -1]) cube([p.x - 5, strap.y + 2, 1 + 1.2]);
+            // relief over the parts on the module's back
+            translate([-(p.x / 2 - 2.5), -strap.y / 2 - 1, -1]) cube([p.x - 5, strap.y + 2, 1 + 2]);
+            // the arms: only strap_arm_t of plastic between each strip and its boss
+            for (sx = [-1, 1]) translate([sx > 0 ? p.x / 2 : -p.x / 2 - strap_arm, -strap.y / 2 - 1, strap_arm_t]) cube([strap_arm, strap.y + 2, strap.z]);
             for (sx = [-1, 1]) translate([sx * strap_dx, 0, -1]) cylinder(d = 3.4, h = strap.z + 2);
         }
 }
@@ -346,18 +363,27 @@ module box_parts() {
     color("#3a3a3f") translate([pico_x0 - 1.3 - 21, 0, usb_zc]) rotate([0, -90, 0]) cylinder(d = 4, h = 25);
 }
 
+// the screen's straight header on its back, and the jumper plugs hanging from it
+module oled_header_parts() {
+    translate([oled_pcb_c.x - 5.08, oled_pin_y - 1.27, base_h - oled_back - 0.05]) {
+        color("#121214") translate([0, 0, -oled_hdr]) cube([10.16, 2.54, oled_hdr]);
+        color("#2a2a2e") translate([0, 0, -oled_hdr - oled_plug_len]) cube([10.16, 2.54, oled_plug_len]);
+        // crimp tails, where the wires leave
+        color("#2a2a2e") translate([0.47, 0.47, -oled_hdr - oled_plug_len - jp_crimp]) cube([10.16 - 0.94, 1.6, jp_crimp]);
+    }
+    // the short pin ends and solder on the glass side
+    color("#c9c9c9") translate([oled_pcb_c.x - 4.6, oled_pin_y - 0.8, base_h - oled_depth - 0.05]) cube([9.2, 1.6, 2.3]);
+}
+
 // hanging from the lid: OLED, KY-040 and buzzer module
 module lid_parts() {
-    // OLED: board, glass, and the right-angle header on the glass side with the
-    // jumper plugs pushed onto it, lying flat and pointing to the front
-    translate([oled_pcb_c.x, oled_pcb_c.y, base_h]) {
+    // OLED: board and glass, pins at the back edge, then its header and plugs
+    translate([oled_pcb_c.x, oled_pcb_c.y, base_h]) mirror([0, 1, 0]) {
         color("#16171a") translate([-oled_pcb.x / 2, -oled_pcb.y / 2, -oled_back - 0.05]) cube(oled_pcb); // 0.05 off the pads, so the check can come out empty
         // glass 5.25-28.25 mm from the pin edge
         color("#07080a") translate([-34.5 / 2, -oled_pcb.y / 2 + 5.25, -oled_depth + 0.05]) cube([34.5, 23, 1.5]);
-        // header plastic 0.5-3 mm in from the pin edge, the plugs 14 mm long out past it
-        color("#121214") translate([-5.1, -oled_pcb.y / 2 + 0.46, -oled_depth - 0.05]) cube([10.2, 2.54, 2.54]);
-        color("#2a2a2e") translate([-5.1, -oled_pcb.y / 2 + 0.46 - 14, -oled_depth - 0.05]) cube([10.2, 14, 2.54]);
     }
+    oled_header_parts();
     // KY-040 upside down: body up in the lid's relief, pins (right-angle) pointing left
     translate([enc_at.x, enc_at.y, base_h + enc_relief - 0.05]) {
         color("#b4b6ba") translate([-6.2, -6.2, -6.5]) cube([12.4, 12.4, 6.5]);
@@ -377,6 +403,34 @@ module lid_parts() {
         color("#2a2a2e") translate([-26 - 14, -3.81, -8.5]) cube([14 + 2, 7.62, 2.54]);
     }
 }
+
+// ---------------------------------------------------------------- jumpers (checks only)
+
+// Male dupont plugs standing in the breadboard, as wired in BUILD-PLAN.md section 3 and
+// photographed on the bench, and above each the least room its wire needs to turn over.
+jp_house = 14;                  // dupont housing length
+jp_crimp = 1.5;                 // crimp tail past the housing
+jp_bend = 3 + 1.4 / 2;          // bend radius ~2x a 1.4 mm wire, plus half the wire
+function bb_col(n) = bb_x0 + (bb.x - 29 * 2.54) / 2 + (n - 1) * 2.54; // column n = Pico pin n (front) or 41 - n (back)
+jumper_plugs = [ // [x, y]: rows a -13.97, b -11.83 (pushed out by the Pico's edge), i 11.83, j 13.97; rails +-21.59, +-24.13
+    [bb_col(6), -13.97], [bb_col(7), -11.83],                                             // OLED SDA, SCL
+    [bb_col(14), -13.97], [bb_col(15), -11.83], [bb_col(16), -13.97],                     // encoder CLK, DT, SW
+    [bb_col(20), -11.83],                                                                 // buzzer I/O
+    [-40.4, -21.59], [-34.4, -24.13], [7.9, -21.59], [10.5, -24.13], [15.5, -21.59], [18.1, -24.13], // module power
+    [32.4, -24.13], [35.5, -21.59], [29.0, 21.59], [32.5, 24.13],                         // rail bridges
+    [bb_col(3), 13.97], [bb_col(5), 11.83], [-34.3, 24.13], [-28.0, 21.59]                // pins 38 and 36 to the back rails
+];
+module jumpers() for (p = jumper_plugs) translate([p.x, p.y, floor_t + bb.z + 0.05]) {
+    translate([-1.27, -1.27, 0]) cube([2.54, 2.54, jp_house - 0.05]);
+    translate([-0.8, -0.8, jp_house - 0.05]) cube([1.6, 1.6, jp_crimp]);
+    translate([-1.27, -1.27, jp_house - 0.05 + jp_crimp]) cube([2.54, 2.54, jp_bend]);
+}
+// the room the screen's four wires need to turn, under its hanging plugs
+module oled_plug_bend()
+    translate([oled_pcb_c.x - 5.08, oled_pin_y - 1.27, base_h - oled_back - oled_hdr - oled_plug_len - jp_crimp - jp_bend]) cube([10.16, 2.54, jp_bend]);
+// the Pico's header pins and solder, ~1.5 mm proud of its board (estimate)
+module pico_pin_tips() for (s = [-1, 1])
+    translate([bb_x0 + (bb.x - 29 * 2.54) / 2 - 0.8, s * 8.89 - 0.8, floor_t + bb.z + 3.5]) cube([19 * 2.54 + 1.6, 1.6, 1.5]);
 
 // ---------------------------------------------------------------- views
 
@@ -439,6 +493,12 @@ else if (part == "check_knob") intersection() { knob_at_rest(); union() { lid();
 else if (part == "check_lid") intersection() { base(); translate([0, 0, 0.01]) lid(); }
 // the modules hanging from the lid against the breadboard and Pico underneath
 else if (part == "check_inside") intersection() { box_parts(); lid_parts(); }
+// the jumper plugs standing in the breadboard and the screen's hanging plugs, with the
+// room their wires need to turn, against everything above and around them
+else if (part == "check_wires") {
+    intersection() { jumpers(); union() { base(); lid(); oled_clamp(); lid_parts(); box_parts(); } }
+    intersection() { union() { oled_header_parts(); oled_plug_bend(); } union() { base(); lid(); oled_clamp(); box_parts(); pico_pin_tips(); jumpers(); } }
+}
 else if (part == "check_stand") intersection() { on_stand_feet(); tilted(sink = 0.01) base(); }
 // numbers the assembly simulator (assembly.html) needs; sim_data.py reads them
 else if (part == "sim_dims")
@@ -446,7 +506,8 @@ else if (part == "sim_dims")
         ["outer", outer], ["inner", inner], ["base_h", base_h], ["lid_t", lid_t], ["floor_t", floor_t],
         ["posts", posts], ["bb", bb], ["bb_x0", bb_x0], ["pico_x0", bb_x0 + (bb.x - 29 * 2.54) / 2 - 1.37],
         ["usb_zc", usb_zc], ["oled_pcb_c", oled_pcb_c], ["oled_pcb", oled_pcb], ["oled_back", oled_back],
-        ["oled_depth", oled_depth], ["strap_y", strap_y], ["strap_dx", strap_dx], ["strap", strap],
+        ["oled_depth", oled_depth], ["oled_pin_y", oled_pin_y], ["oled_hdr", oled_hdr], ["oled_plug_len", oled_plug_len],
+        ["strap_y", strap_y], ["strap_dx", strap_dx], ["strap", strap],
         ["clamp_screw", clamp_screw], ["enc_at", enc_at], ["enc_relief", enc_relief], ["enc_shaft", enc_shaft],
         ["shaft_flat", shaft_flat], ["buz_at", buz_at], ["buz_d", buz_d],
         ["knob_z", base_h + enc_relief + enc_shaft - knob_hole[0] - knob_hole[1]], ["knob_h", knob_h], ["knob_d", knob_d],
