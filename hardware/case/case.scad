@@ -24,7 +24,7 @@ bb = [84, 56, 10];        // 400-point breadboard, length x width x height
 usb_z = 5.0;              // centre of the Pico's USB socket above the breadboard's top
 usb_slot = [12.5, 8.5];   // the cable's plastic plug body has to pass through this (w x h)
 inner = [107, 61];        // free space inside the walls
-inner_h = 38.5;           // floor to lid: the OLED's jumper plugs hang ~21 mm down, over the Pico
+inner_h = 38.5;           // floor to lid: jumper plugs stand ~14 mm up from the breadboard, under modules hanging ~10 mm down
 
 /* [Screen: 1.3" I2C OLED] */
 oled_at = [-20, 4];         // centre of the screen window on the lid
@@ -32,8 +32,12 @@ oled_pcb = [35.4, 33.5, 1.2]; // board: along the pin row, across it, thickness
 oled_view = [31.4, 16.7];   // window = the panel's viewing area (lit area is 29.42 x 14.7)
 oled_view_dy = -2.05;       // lit area's centre minus the board's centre, + = away from the pins
                             // (lit area starts 7.35 mm from the pin edge: 7.35 + 14.7/2 - 33.5/2)
-oled_depth = 3.0;           // lid underside to the board's front (glass 1.5 + clearance for the header's solder joints)
+oled_depth = 3.0;           // lid underside to the board's front: the glass is 1.5 mm
 oled_strap_y = 7.5;         // where the clamp strap crosses the back, measured from the pin edge
+// The header is a right-angle one on the glass side: the jumper plugs lie flat
+// on it and point to the front. They run in a channel in the lid's underside.
+oled_plug_w = 14;           // channel width: four plugs side by side, with room to splay
+oled_plug_relief = 0.8;     // how much thinner the lid is over the plugs (they're 2.54 mm tall)
 
 /* [Knob: KY-040 encoder] */
 enc_at = [33, 8];
@@ -87,6 +91,8 @@ clamp_pilot = clamp_screw - strap.z + 0.4;          // pilot depth from the boss
 assert(bb.x + 0.5 <= inner.x - 2 * post_r - 0.5, "breadboard is too long for inner.x");
 assert(bb.y + 3.2 <= inner.y, "breadboard is too wide for inner.y");
 assert(oled_back + lid_t - clamp_pilot >= 1, "clamp_screw is too long: its pilot would come through the lid");
+assert(oled_pcb_c.y - oled_pcb.y / 2 + 3.5 <= oled_at.y - oled_view.y / 2 - 1.5, "the plug channel runs into the screen window");
+assert(oled_depth + oled_plug_relief >= 2.54 + 0.8, "no room over the screen's jumper plugs: raise oled_plug_relief");
 
 // ---------------------------------------------------------------- helpers
 
@@ -182,6 +188,10 @@ module lid() {
                 translate([0, 0, 1.2 + eps]) linear_extrude(eps) rrect([oled_view.x + 2.4, oled_view.y + 2.4], 2.2);
             }
         }
+        // channel for the screen's jumper plugs, from just behind its header to the
+        // wall: thinner lid over the plugs, and a gap in the lip where the wires turn down
+        translate([oled_pcb_c.x - oled_plug_w / 2, -inner.y / 2 - eps, base_h - lip_h - 1])
+            cube([oled_plug_w, oled_pcb_c.y - oled_pcb.y / 2 + 3.5 + inner.y / 2 + eps, lip_h + 1 + oled_plug_relief]);
         // encoder: bushing hole and a thinner patch for the body
         translate([enc_at.x, enc_at.y, base_h - 1]) cylinder(d = enc_hole, h = lid_t + 2);
         translate([enc_at.x, enc_at.y, base_h - 1]) linear_extrude(1 + enc_relief) square(enc_body, center = true);
@@ -338,13 +348,15 @@ module box_parts() {
 
 // hanging from the lid: OLED, KY-040 and buzzer module
 module lid_parts() {
-    // OLED: board, glass, header and the jumper plugs pushed onto it
+    // OLED: board, glass, and the right-angle header on the glass side with the
+    // jumper plugs pushed onto it, lying flat and pointing to the front
     translate([oled_pcb_c.x, oled_pcb_c.y, base_h]) {
-        color("#1f3f8c") translate([-oled_pcb.x / 2, -oled_pcb.y / 2, -oled_back - 0.05]) cube(oled_pcb); // 0.05 off the pads, so the check can come out empty
-        // glass 5.25-28.25 mm from the pin edge; header pins 2 mm in from it
+        color("#16171a") translate([-oled_pcb.x / 2, -oled_pcb.y / 2, -oled_back - 0.05]) cube(oled_pcb); // 0.05 off the pads, so the check can come out empty
+        // glass 5.25-28.25 mm from the pin edge
         color("#07080a") translate([-34.5 / 2, -oled_pcb.y / 2 + 5.25, -oled_depth + 0.05]) cube([34.5, 23, 1.5]);
-        color("#121214") translate([-5.1, -oled_pcb.y / 2 + 0.75, -oled_back - 0.05 - 2.5]) cube([10.2, 2.5, 2.5]);
-        color("#2a2a2e") translate([-5.1, -oled_pcb.y / 2 + 0.73, -oled_back - 0.05 - 2.5 - 14]) cube([10.2, 2.54, 14]);
+        // header plastic 0.5-3 mm in from the pin edge, the plugs 14 mm long out past it
+        color("#121214") translate([-5.1, -oled_pcb.y / 2 + 0.46, -oled_depth - 0.05]) cube([10.2, 2.54, 2.54]);
+        color("#2a2a2e") translate([-5.1, -oled_pcb.y / 2 + 0.46 - 14, -oled_depth - 0.05]) cube([10.2, 14, 2.54]);
     }
     // KY-040 upside down: body up in the lid's relief, pins (right-angle) pointing left
     translate([enc_at.x, enc_at.y, base_h + enc_relief - 0.05]) {

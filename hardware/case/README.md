@@ -21,9 +21,10 @@ Outside size: **112 × 66 × 43 mm**, or about 64 mm high to the top of the knob
 The defaults in [`case.scad`](case.scad) are set from the sellers' drawings for:
 
 - **Breadboard:** HUAREW 400-point (from the 830 + 400 kit), 84 × 56 × 10 mm
-- **Screen:** GODIYMODULES 1.3" SH1106, 4 pins (GND VCC SCL SDA), board 35.4 × 33.5 × 1.2 mm
+- **Screen:** GODIYMODULES 1.3" SH1106 (board marked DST-013), board 35.4 × 33.5 × 1.2 mm,
+  4 pins (GND VCC SCL SDA) on a right-angle header on the glass side
 - **Knob:** MTDELE KY-040, D-shaft with a 6.5 mm flat, 29 mm from the bottom of the board to the shaft tip
-- **Buzzer:** DIYables passive buzzer module (12 mm buzzer, right-angle 3-pin header)
+- **Buzzer:** DIYables passive buzzer module (12 mm buzzer, right-angle 3-pin header: GND I/O VCC)
 
 Other modules will usually fit too. See [Measure first](#measure-first).
 
@@ -85,6 +86,10 @@ edge of the board to the middle of the lit area. On these screens that's about
 14.7 mm. A screen with the lit area centred would be half the board, about
 16.7 mm, and `oled_view_dy = 0`.
 
+The lid expects the screen's pins to point sideways on its glass side, as on
+this build, with the plugs lying flat in a channel. A screen with straight
+pins out of the back fits too: its plugs hang down over the Pico instead.
+
 ## Putting it together
 
 [`assembly.html`](assembly.html) shows these steps in 3D, animated one at a
@@ -95,10 +100,13 @@ three.js). The printed parts in it come from `case.scad`, so they match the STLs
 2. **Breadboard** into the base, pushed against the left end (the USB end),
    between the rails. Its foam tape can stick it down if you like. The Pico's
    USB socket should face the slot.
-3. **Screen** into the lid: glass towards the window, header pins at the front
-   edge (towards you). It drops between the four corner brackets and rests on
-   the small pads. The screen's own mounting holes aren't used. Lay the clamp strap across the back with its two raised
-   strips on the board and screw it down until it's snug. Don't crank it.
+3. **Screen** into the lid. Peel the protective film off the glass first: its
+   tab sticks out past the board and would catch on a bracket. Glass towards
+   the window, header at the front edge (towards you), so the jumper plugs lie
+   flat in the channel and point at the front wall. The screen drops between
+   the four corner brackets and rests on the small pads. Its own mounting holes
+   aren't used. Lay the clamp strap across the back with its two raised strips
+   on the board and screw it down until it's snug. Don't crank it.
 4. **Encoder** up through the round hole from underneath, with its pins pointing
    left (towards the screen). Washer and nut on top: finger-tight plus a
    quarter turn. Leave the knob off for now, so the lid can lie on its face
@@ -108,13 +116,17 @@ three.js). The printed parts in it come from `case.scad`, so they match the STLs
    there. Keep glue off the face.
 6. **Wire it** as on the bench ([BUILD-PLAN.md](../BUILD-PLAN.md#3-wiring)). Use
    jumpers long enough (15–20 cm) to lift the lid off and lay it beside the box.
+   If they're still on from the bench, leave them: the modules go into the lid
+   with their wires on. Long power loops on the breadboard fit folded over its
+   right-hand end, but short jumpers are tidier.
 7. **USB cable** in through the slot, into the Pico.
 8. **Lid on.** The lip on its underside drops inside the walls. Four M3 × 10
    screws go into the corner posts.
 9. **Knob** on until it stops, with the line on top on the same side as the
    shaft's flat. Press it and check you can still feel the click.
 
-If the picture is upside down, set `ROTATE = 180` in
+In the box the screen's pins are at the bottom of the picture, probably the
+other way up from the bench. If it comes out upside down, set `ROTATE = 180` in
 [`firmware/display.py`](../../firmware/display.py).
 
 ## Changing it
@@ -148,11 +160,14 @@ openscad -D 'part="check"' -o check.stl case.scad
 
 ## Why it's like this
 
-- **38.5 mm inside.** The OLED's jumper plugs push onto the pins on its back
-  and hang about 21 mm below the lid. That has to clear the Pico, which sits on
-  a 10 mm-tall breadboard underneath.
-  (Soldered wires, as in the v2 plan, would let you make it shorter: lower
-  `inner_h`.)
+- **38.5 mm inside.** The jumper plugs stand about 14 mm up from the
+  breadboard, and the buzzer's board hangs 10 mm down from the lid right above
+  some of them, so the wires need the few millimetres in between to turn. It
+  also leaves room for a screen whose plugs hang down from pins on its back.
+- **A channel in the lid in front of the screen.** The screen's header lies on
+  its glass side, so its plugs sit between the board and the lid. The lid is
+  0.8 mm thinner there, which leaves about 1.3 mm of air over them, and the
+  lip has a gap where their wires turn down.
 - **The screen doesn't use its own mounting holes.** Their spacing differs from
   seller to seller, so the board is held by its outline instead. Corner brackets
   locate it, pads keep the glass off the lid, and the strap presses it in from
