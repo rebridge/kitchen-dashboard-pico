@@ -528,7 +528,7 @@ const STAGES = [
   trouble:[['Counts backwards','Swap the CLK and DT wires, or use <code>Encoder(11, 10)</code>.'],['Only counts every other click','Your encoder has 2 steps per click: <code>per_click=2</code>.'],['Nothing changes','The encoder\'s + must be on 3.3 V: its pull-ups need power. Check a14 and a15.'],['Jumps by more than one sometimes','Loose wire on CLK or DT. Wiggle each wire while watching quad_watch.py.']]},
 
  {id:'solder',n:6,title:'Solder the screen',learn:'Soldering: heat the pin and the ring together, feed in solder, and check every joint.',
-  fig:solderFig,cap:'Side view. The long pins sit in the breadboard, the screen lies glass-up on top, and you solder the short ends poking through. The black plastic strip and long pins end up on the back of the screen, ready for a box.',
+  fig:solderFig,cap:'Side view. The long pins sit in the breadboard, the screen lies glass-up on top, and you solder the short ends poking through. The black plastic strip and long pins end up on the back of the screen, ready for a box. This is the way the printed case (hardware/case) expects.',
   kitT:'You\'ll need',kitP:'The soldering list in PARTS.md. Libraries and makerspaces often lend these.',
   kit:['Soldering iron with a temperature setting','Iron stand and brass tip cleaner','Solder: 0.8 mm, rosin core','Flux pen','Solder wick (for fixing mistakes)','Safety glasses','A fan or an open window','Heat-proof mat or a wooden board'],
   steps:[

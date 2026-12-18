@@ -74,17 +74,18 @@ and the ways to get one, easiest first.
 
 ### What the box needs
 
-- **Size:** at least about **110 × 60 mm inside**, and **30 mm or more inside height**.
-  The Pico on a 400-point breadboard (82 × 55 mm) is about 17 mm tall on the floor, and the OLED and encoder
-  hang about 12–15 mm down from the lid.
+- **Size:** at least about **107 × 61 mm inside**, and about **40 mm inside height**.
+  The Pico on a 400-point breadboard (82–84 × 55–57 mm) sits on the floor, with the jumper plugs
+  standing about 15 mm up from it. The screen's plugs hang about 21 mm down from the lid (its header
+  is soldered from the back), and the buzzer's board about 10 mm.
 - **Lid thickness 3 mm or less,** so enough of the encoder's threaded bushing (M7)
   sticks through to put its nut on.
 - **Cut-outs:**
   - Screen window, about **31 × 17 mm** (measure your module's glass first).
   - **7–7.5 mm** hole for the encoder bushing.
-  - A few **2.5 mm** holes over the buzzer.
-  - A **12 × 8 mm** slot at the Pico's end for the micro-USB plug. The plug's shell is
-    bigger than the port.
+  - A few **2 mm** holes over the buzzer.
+  - A slot at the Pico's end for the micro-USB plug, about **13 × 11 mm**. The plug's shell is
+    bigger than the port, and the slot's height has to allow for the breadboard's.
 
 The [3D simulator](https://claude.ai/artifact/Y1Wdp55hbM3QqLgFsK52An)'s blow-up view
 shows this layout.
@@ -95,7 +96,8 @@ Buy a plastic project box and cut the holes yourself. It's cheap and quick, and 
 learn a bit of mechanical layout.
 
 - **Box:** **Hammond 1591XXCBK** (black ABS, about 121 × 67 × 40 mm outside,
-  36 mm inside height; the lid screws into brass inserts). About $6–10 from Digi-Key,
+  36 mm inside height; the lid screws into brass inserts). 36 mm is a little short for
+  the breadboard build: use short jumpers, and keep plugs out from under the screen. About $6–10 from Digi-Key,
   Mouser, Newark or Amazon. Check the datasheet on
   [hammfg.com](https://www.hammfg.com/) before ordering. Cheaper option: a generic
   "ABS project box 120 × 70 × 40 mm" multipack on Amazon. The plastic is thinner, but
@@ -130,6 +132,10 @@ The drill bits, nibbler, files and other cutting tools are in
 
 Design the case, upload the file, and a print service mails you the part.
 
+**Ready-made design:** [case/](case/README.md) has one for this build, in
+OpenSCAD, with STLs ready to upload. It holds the breadboard as-is and mounts the
+screen, knob and buzzer in the lid.
+
 - **Design it:**
   - **OpenSCAD** (free) is a good fit if you're comfortable with code: the box is a
     script, so it can live in this repo next to the firmware and be changed by editing
@@ -150,10 +156,10 @@ Design the case, upload the file, and a print service mails you the part.
 - **Design tips:**
   - 2–2.5 mm walls.
   - About 0.3 mm of clearance around each part.
-  - Screw posts for M2 screws.
+  - Screw posts for M3 screws.
   - A lid that's thin (or recessed) where the encoder goes through.
   - The USB slot.
-  - Lettering embossed on the lid.
+  - Lettering engraved on the lid.
 
 ### Option C: laser-cut panels
 
